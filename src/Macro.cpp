@@ -65,14 +65,11 @@ Result<Macro> Macro::fromJson(matjson::Value const& json) {
     return Ok(macro);
 }
 
-std::filesystem::path Macro::defaultPath() {
+asp::fs::Path Macro::defaultPath() {
     return Mod::get()->getSaveDir() / "last-macro.json";
 }
 
-Result<> Macro::saveToFile(std::filesystem::path const& path) const {
-    std::error_code ec;
-    std::filesystem::create_directories(path.parent_path(), ec);
-
+Result<> Macro::saveToFile(asp::fs::Path const& path) const {
     auto res = utils::file::writeString(path, toJson().dump(matjson::NO_INDENTATION));
     if (!res) {
         return Err("Failed to write macro file: " + res.unwrapErr());
@@ -80,7 +77,7 @@ Result<> Macro::saveToFile(std::filesystem::path const& path) const {
     return Ok();
 }
 
-Result<Macro> Macro::loadFromFile(std::filesystem::path const& path) {
+Result<Macro> Macro::loadFromFile(asp::fs::Path const& path) {
     auto contents = utils::file::readString(path);
     if (!contents) {
         return Err("Failed to read macro file: " + contents.unwrapErr());

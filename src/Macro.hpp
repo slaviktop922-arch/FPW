@@ -3,7 +3,7 @@
 #include <Geode/Geode.hpp>
 #include <vector>
 #include <string>
-#include <filesystem>
+#include <asp/fs/Path.hpp>
 
 // One recorded input event, quantized to the physics frame (tick) it was
 // queued on. We deliberately use an integer tick instead of a float
@@ -31,9 +31,9 @@ struct Macro {
     matjson::Value toJson() const;
     static geode::Result<Macro> fromJson(matjson::Value const& json);
 
-    geode::Result<> saveToFile(std::filesystem::path const& path) const;
-    static geode::Result<Macro> loadFromFile(std::filesystem::path const& path);
+    geode::Result<> saveToFile(asp::fs::Path const& path) const;
+    static geode::Result<Macro> loadFromFile(asp::fs::Path const& path);
 
     // Default location inside the mod's save directory.
-    static std::filesystem::path defaultPath();
+    static asp::fs::Path defaultPath();
 };
