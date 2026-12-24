@@ -72,7 +72,7 @@ asp::fs::Path Macro::defaultPath() {
 Result<> Macro::saveToFile(asp::fs::Path const& path) const {
     auto res = utils::file::writeString(path, toJson().dump(matjson::NO_INDENTATION));
     if (!res) {
-        return Err("Failed to write macro file: " + res.unwrapErr());
+        return Err("Failed to write macro file: " + res.unwrapErr().toString());
     }
     return Ok();
 }
@@ -80,7 +80,7 @@ Result<> Macro::saveToFile(asp::fs::Path const& path) const {
 Result<Macro> Macro::loadFromFile(asp::fs::Path const& path) {
     auto contents = utils::file::readString(path);
     if (!contents) {
-        return Err("Failed to read macro file: " + contents.unwrapErr());
+        return Err("Failed to read macro file: " + contents.unwrapErr().toString());
     }
 
     auto parsed = matjson::parse(contents.unwrap());
