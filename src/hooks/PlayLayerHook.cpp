@@ -9,28 +9,26 @@
 
 using namespace geode::prelude;
 
-// ---------------------------------------------------------------------
-// Records every queued input while FPCState::mode == Recording.
-// queueButton is declared on GJBaseGameLayer (PlayLayer's base), so we
-// hook it there and filter down to PlayLayer instances only -
-// LevelEditorLayer (the other GJBaseGameLayer subclass) is never touched.
-// ---------------------------------------------------------------------
+// Record inputs when they are actually processed by the game.
+// queueButton is inline in the 2.2091 bindings and cannot be hooked with
+// the regular $modify mechanism. handleButton is the non-inline processing
+// function reached when queued input is applied to the gameplay layer.
 class $modify(FPCBaseGameLayer, GJBaseGameLayer) {
-    void queueButton(int button, bool push, bool isPlayer2, double timestamp) {
-        GJBaseGameLayer::queueButton(button, push, isPlayer2, timestamp);
-
+    void handleButton(bool down, int button, bool isPlayer1) {
         auto pl = typeinfo_cast<PlayLayer*>(this);
-        if (!pl) return;
+        if (pl) {
+            auto& state = FPCState::get();
+            if (state.mode == FPCMode::Recording) {
+                RecordedInput input;
+                input.tick = state.tickCounter;
+                input.button = button;
+                input.down = down;
+                input.isPlayer2 = !isPlayer1;
+                state.macro.inputs.push_back(input);
+            }
+        }
 
-        auto& state = FPCState::get();
-        if (state.mode != FPCMode::Recording) return;
-
-        RecordedInput input;
-        input.tick = state.tickCounter;
-        input.button = button;
-        input.down = push;
-        input.isPlayer2 = isPlayer2;
-        state.macro.inputs.push_back(input);
+        GJBaseGameLayer::handleButton(down, button, isPlayer1);
     }
 };
 
